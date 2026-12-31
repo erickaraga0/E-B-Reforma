@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="E & B REFORMA" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="pwa-icon" rel="icon" type="image/svg+xml" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -2505,6 +2508,47 @@
     // ================= INICIALIZAÇÃO =================
     updateHeaderInfo();
     switchTab('quotes');
+
+    // ================= SUPORTE A INSTALAÇÃO COMO APP (PWA) =================
+    (function setupPWA() {
+      try {
+        // Ícone SVG da E & B REFORMA embutido
+        const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0B63B6"/><path d="M 30 142 C 78 152, 152 138, 162 92 C 168 68, 148 52, 124 48 C 144 58, 156 76, 148 98 C 136 124, 74 136, 30 142 Z" fill="#F5921E"/><path d="M 42 94 L 88 52 L 134 94 L 122 94 L 122 136 L 54 136 L 54 94 Z" fill="#FFFFFF"/><rect x="76" y="98" width="24" height="24" fill="#0B63B6" rx="2"/></svg>';
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const iconLink = document.getElementById('pwa-icon');
+        const appleIconLink = document.getElementById('pwa-apple-icon');
+        if (iconLink) iconLink.href = iconUrl;
+        if (appleIconLink) appleIconLink.href = iconUrl;
+
+        const manifest = {
+          name: 'E & B REFORMA - Orçamentos e Clientes',
+          short_name: 'E & B REFORMA',
+          description: 'App de orçamentos, clientes, catálogo e planta da E & B REFORMA',
+          start_url: window.location.href,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#F4F7FB',
+          theme_color: '#0B63B6',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        // Service Worker mínimo (exigido pelo Chrome para habilitar "Instalar aplicativo")
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = "self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => self.clients.claim()); self.addEventListener('fetch', e => {});";
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+        }
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>
